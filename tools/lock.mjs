@@ -2,6 +2,7 @@
 // usage: node lock.mjs <in.html> <out.html> <password> "<title>"
 import { readFileSync, writeFileSync } from "node:fs";
 import { webcrypto as c } from "node:crypto";
+import { addTrack } from "./track.mjs";
 
 const [inp, out, pass, title] = process.argv.slice(2);
 const html = readFileSync(inp, "utf8");
@@ -12,7 +13,7 @@ const key = await c.subtle.deriveKey({ name: "PBKDF2", salt, iterations: 250000,
 const ct = new Uint8Array(await c.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(html)));
 const b64 = (u) => Buffer.from(u).toString("base64");
 
-writeFileSync(out, `<!doctype html>
+writeFileSync(out, addTrack(`<!doctype html>
 <html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>${title}</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Manrope:wght@400;600&display=swap">
@@ -52,5 +53,5 @@ document.getElementById('f').addEventListener('submit',async ev=>{
   document.open();document.write(html);document.close();
  }catch(_){e.textContent='Пароль не підходить. Перевірте, будь ласка, і спробуйте ще раз.';}
 });
-</script></body></html>`);
+</script></body></html>`));
 console.log("ok", out);
